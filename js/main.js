@@ -17,6 +17,7 @@ function beep(freq) {
 function show(id) {
   ["title", "name", "play"].forEach(s => $(s).hidden = s !== id);
   $("panel").hidden = true;
+  if (id !== "play") Art.set("gate");
   const save = Save.read();
   $("btn-continue").hidden = !(save && STORY[save.node] && STORY[save.node][save.index]);
 }
@@ -40,6 +41,7 @@ function render() {
   const step = STORY[state.node][state.index];
   if (step.place) state.place = step.place;
   Save.write(state);
+  Art.set("class", step.speaker === "{name}" ? "boy" : step.speaker);
   $("place").textContent = state.place || "";
   $("speaker").textContent = fill(step.speaker || "");
   $("line").className = step.thought ? "thought" : "";
@@ -58,6 +60,7 @@ function finishLine() {
   clearInterval(typing);
   typing = null;
   $("line").textContent = fullText;
+  Art.set("class");
   const step = STORY[state.node][state.index];
   $("tap").hidden = !!step.choices;
   $("choices").replaceChildren(...(step.choices || []).map(c => {
